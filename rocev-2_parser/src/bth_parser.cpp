@@ -51,6 +51,10 @@ const char* opcodename(uint8_t opcode){
         case 0x0E: return "RC RDMA Read Response Middle";
         case 0x0F: return "RC RDMA Read Response Last";
 
+        case 0x10: return "RC RDMA Read Response Only";
+        case 0x11: return "RC Acknowledge";
+        case 0x81: return "Congestion Notification Packet (CNP)";
+
         default: return "Unknown OpCode";
     }
 }
@@ -80,7 +84,17 @@ optional<RoCEv2Header> parse_rocev2(
     auto ipv4=parse_ipv4(packet, ip_offset);
     if (!ipv4) return nullopt;
     if (ipv4->protocol!=17) return nullopt;
-    
+    auto fragment_field=read_be16(
+    packet.data(),
+    packet.size(),
+    ip_offset+6
+    );
+
+    if(!fragment_field) return nullopt;
+
+    if((*fragment_field & 0x3FFF)!=0) {
+    return nullopt;
+    }
     size_t udp_offset=ip_offset+ipv4->ihl*4;
     size_t ip_end_offset=ip_offset+ipv4->total_length;
 
