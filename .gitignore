@@ -1,0 +1,14 @@
+# Compiled executables
+*.exe
+*.out
+
+# Build directories
+build/
+cmake-build-*/
+
+# IDE files
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
