@@ -5,6 +5,7 @@
 #include<exception>
 #include <iomanip>
 #include "ethernet_parser.hpp"
+#include "ipv4_parser.hpp"
 using namespace std;
 int main(int argc,char* argv[]){
     if(argc!=2){
@@ -34,7 +35,7 @@ int main(int argc,char* argv[]){
     try{
         while(read_packet(file,info,packet)){
             cout<<"\n\n";
-            total_frames++;
+             total_frames++;
             cout<<"Frame "<<total_frames<<":"<<packet.size()<<" bytes\n";
             auto ethernet=parse_ethernet(packet);
             if(!ethernet){
@@ -56,10 +57,39 @@ int main(int argc,char* argv[]){
             }
             else{
                 cout<<"Protocol:Not IPv4\n";
+                continue;
             }
+            cout<<"Protocol:IPv4\n";
+            auto ipv4=parse_ipv4(packet,14);
+            if(!ipv4){
+                cout<<"Invalid IPv4 header\n";
+                continue;
+            }
+            
 
             cout<<dec;
-        }
+            cout<<"Version "<<static_cast<int>(ipv4->version)<<'\n';
+            cout<<"IHL:"<<static_cast<int>(ipv4->ihl)<<'\n';
+            cout<<"Header length:"<<static_cast<int>(ipv4->ihl)*4<<" bytes\n";
+            cout<<"Total length:"<<ipv4->total_length<<'\n';
+            cout<<"Protocol:"<<static_cast<int>(ipv4->protocol)<<'\n';
+
+
+            cout<<"Source IP:";
+            for(size_t i=0;i<4;i++){
+                if(i!=0) cout<<".";
+                cout<<static_cast<int>(ipv4->source_ip[i]);
+            }
+
+            cout<<"\nDestination IP: ";
+            for(size_t i=0;i<4;i++){
+                if(i!=0) cout<<".";
+                cout<<static_cast<int>(ipv4->destination_ip[i]);
+            }
+
+            cout<<"\nECN:"<<static_cast<int>(ipv4->ecn);
+            cout<<"\nCongestion Experienced:"<<(ipv4->congestion_experienced?"Yes":"No")<<'\n';
+        }   
     }
 
     catch(const exception& e){
