@@ -7,6 +7,8 @@
 #include "ethernet_parser.hpp"
 #include "ipv4_parser.hpp"
 #include "udp_parser.hpp"
+#include "bth_parser.hpp"
+
 using namespace std;
 int main(int argc,char* argv[]){
     if(argc!=2){
@@ -117,6 +119,22 @@ int main(int argc,char* argv[]){
             }
 
             cout<<"RoCEv2 traffic detected\n";
+            size_t bth_offset=udp_offset+8;
+            size_t udp_end_offset=udp_offset+udp->length;
+
+            auto bth=parse_bth(packet,bth_offset,udp_end_offset);
+
+            if(!bth){
+                cout<<"Invalid or incomplete BTH header\n";
+                continue;
+            }
+
+            cout<<"OpCode: 0x"<<hex<<static_cast<int>(bth->opcode)<<'\n';
+            cout<<"Operation: "<<opcodename(bth->opcode)<<endl;
+            cout<<"P_Key: 0x"<<hex<<bth->pkey<<'\n';
+            cout<<"Destination QP: 0x"<<hex<<bth->destination_qp<<'\n';
+            cout<<"PSN: 0x"<<hex<<bth->psn<<'\n';
+            cout<<dec;
         }   
     }
 
