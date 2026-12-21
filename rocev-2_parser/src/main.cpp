@@ -3,6 +3,8 @@
 #include<fstream>
 #include<vector>
 #include<exception>
+#include <iomanip>
+#include "ethernet_parser.hpp"
 using namespace std;
 int main(int argc,char* argv[]){
     if(argc!=2){
@@ -31,9 +33,32 @@ int main(int argc,char* argv[]){
 
     try{
         while(read_packet(file,info,packet)){
+            cout<<"\n\n";
             total_frames++;
             cout<<"Frame "<<total_frames<<":"<<packet.size()<<" bytes\n";
+            auto ethernet=parse_ethernet(packet);
+            if(!ethernet){
+                cout<<"Invalid ethernet header\n";
+                continue;
+            
+            }
+            cout<<"DEstination mac: ";
+            for(auto byte: ethernet->destination_mac){
+                cout<<hex<<setw(2)<<setfill('0')<<static_cast<int>(byte)<<":";
+            }
+            cout<<"\nSource mac: ";
+            for(auto byte: ethernet->destination_mac){
+                cout<<hex<<setw(2)<<setfill('0')<<static_cast<int>(byte)<<":";
+            }
+            cout<<"\nEthernet type:0x"<<hex<<ethernet->ethertype<<'\n';
+            if(ethernet->ethertype==0x0800){
+                cout<<"Protocol:IPv4\n";
+            }
+            else{
+                cout<<"Protocol:Not IPv4\n";
+            }
 
+            cout<<dec;
         }
     }
 
