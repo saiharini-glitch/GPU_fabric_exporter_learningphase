@@ -40,7 +40,7 @@ int main(int argc,char* argv[]){
         while(read_packet(file,info,packet)){
             cout<<"\n\n";
              total_frames++;
-            cout<<"Frame "<<total_frames<<":"<<packet.size()<<" bytes\n";
+            cout<<"Frame "<<total_frames<<": "<<packet.size()<<" bytes\n";
             
             auto roce=parse_rocev2(
                 packet.data(),
@@ -60,23 +60,23 @@ int main(int argc,char* argv[]){
                 cout<<(int)roce->source_ip[i];
             }
 
-            cout<<"\nDestination IP: ";
+            cout<<" | Destination IP: ";
 
             for(int i=0;i<4;i++){
                 if(i>0) cout<<".";
                 cout<<(int)roce->destination_ip[i];
             }
 
-            cout<<"\nECN Congestion Experienced: "<<(roce->ecn_ce?"Yes":"No");
+            cout<<" | ECN Congestion Experienced: "<<(roce->ecn_ce?"Yes":"No");
 
-            cout<<"\nOpCode: 0x"<<hex<<(int)roce->opcode;
+            cout<<" | OpCode: 0x"<<hex<<(int)roce->opcode;
 
-            cout<<"\nOperation: "<<opcodename(roce->opcode);
-            cout<<"\nP_Key: 0x"<<roce->pkey;
+            cout<<" | Operation: "<<opcodename(roce->opcode);
+            cout<<" | P_Key: 0x"<<roce->pkey;
 
-            cout<<"\nDestination QP: 0x"<<roce->dest_qp;
+            cout<<" | Destination QP: 0x"<<roce->dest_qp;
 
-            cout<<"\nPSN: 0x"<<roce->psn;
+            cout<<" | PSN: 0x"<<roce->psn;
 
             cout<<dec<<"\n\n";
 
@@ -85,8 +85,8 @@ int main(int argc,char* argv[]){
 
         cout<<"----------------------PACKET SUMMARY-------------------\n";
         cout<<"\n\nTotal frames read:"<<total_frames;
-        cout<<"\n\nValid RoCEv2 packets:"<<valid_roce_packets;
-        cout<<"\n\nSkipped/Malformed Frames:"<<skipped_or_malformed_frames;
+        cout<<"\nValid RoCEv2 packets:"<<valid_roce_packets;
+        cout<<"\nSkipped/Malformed Frames:"<<skipped_or_malformed_frames;
     }
 
     catch(const exception& e){
