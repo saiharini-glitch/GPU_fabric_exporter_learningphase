@@ -6,6 +6,7 @@
 #include <iomanip>
 #include "ethernet_parser.hpp"
 #include "ipv4_parser.hpp"
+#include "udp_parser.hpp"
 using namespace std;
 int main(int argc,char* argv[]){
     if(argc!=2){
@@ -59,7 +60,7 @@ int main(int argc,char* argv[]){
                 cout<<"Protocol:Not IPv4\n";
                 continue;
             }
-            cout<<"Protocol:IPv4\n";
+            
             auto ipv4=parse_ipv4(packet,14);
             if(!ipv4){
                 cout<<"Invalid IPv4 header\n";
@@ -89,6 +90,33 @@ int main(int argc,char* argv[]){
 
             cout<<"\nECN:"<<static_cast<int>(ipv4->ecn);
             cout<<"\nCongestion Experienced:"<<(ipv4->congestion_experienced?"Yes":"No")<<'\n';
+
+            cout<<"\n";
+            if(ipv4->protocol!=17){
+                cout<<"Not UDP\n";
+                continue;
+            }
+            size_t udp_offset=14+ipv4->ihl*4;
+            size_t ip_end_offset=14+ipv4->total_length;
+
+            auto udp=parse_udp(packet,udp_offset,ip_end_offset);
+
+            if(!udp){
+                cout<<"Invalid UDP header\n";
+                continue;
+            }
+
+            cout<<"Source port: "<<udp->source_port<<'\n';
+            cout<<"Destination port: "<<udp->destination_port<<'\n';
+            cout<<"UDP length: "<<udp->length<<'\n';
+            cout<<"Checksum: "<<udp->checksum<<'\n';
+
+            if(udp->destination_port!=4791){
+                cout<<"Not RoCEv2 traffic\n";
+                continue;
+            }
+
+            cout<<"RoCEv2 traffic detected\n";
         }   
     }
 
