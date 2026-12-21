@@ -1,13 +1,47 @@
 #include<iostream>
-#include"packet_utils.hpp"
+#include"pcap_reader.hpp"
+#include<fstream>
+#include<vector>
+#include<exception>
 using namespace std;
-int main(){
-    uint8_t packet[]={0x08,0x00,0x12,0x34,0x00,0x01,0x02};
-    size_t len=sizeof(packet);
-    auto ethertype=read_be16(packet,len,0);
-    auto value24=read_be24(packet,len,4);
-    if(!ethertype||!value24){ cout<<"Invalid packet data"; return 1;}
-    cout<<hex;
-    cout<<"EtherType:0x"<<*ethertype<<"\n";
-    cout<<"24-bit:0x"<<*value24<<"\n"; 
+int main(int argc,char* argv[]){
+    if(argc!=2){
+        cerr<<"Usage: bth_parser <path_to_pcap>\n";
+        return 1;
+    }
+
+    ifstream file(argv[1],ios::binary);
+    if(!file.is_open()){
+        cerr<<"could not open pcap file\n";
+        return 1;
+    }
+
+    Pcapinfo info{};
+    if(!read_pcap_header(file,info)){
+        return 1;
+    }
+
+    cout<<"Pcap file opened\n";
+
+    cout<<"Byte order:"<<(info.little_endian?"Little Endian\n":"Big Endian\n");
+    cout<<"Snaplen:"<<info.snaplen<<"\n";
+    
+    size_t total_frames=0;
+    vector<uint8_t> packet;
+
+    try{
+        while(read_packet(file,info,packet)){
+            total_frames++;
+            cout<<"Frame "<<total_frames<<":"<<packet.size()<<" bytes\n";
+
+        }
+    }
+
+    catch(const exception& e){
+        cerr<<"PCAP reading error"<<e.what()<<"\n";
+        return 1;
+    }
+
+    cout<<"\nTotal frames read:"<<total_frames<<"\n";
+    return 0;
 }

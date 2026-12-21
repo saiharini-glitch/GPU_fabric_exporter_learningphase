@@ -1,3 +1,4 @@
+
 # Compiled executables
 *.exe
 *.out
@@ -9,6 +10,10 @@ cmake-build-*/
 # IDE files
 .vscode/
 
-# Operating system files
+# Packet captures
+*.pcap
+*.pcapng
+
+# OS files
 .DS_Store
 Thumbs.db
