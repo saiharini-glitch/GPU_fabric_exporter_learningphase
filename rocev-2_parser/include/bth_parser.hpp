@@ -5,7 +5,7 @@
 #include<optional>
 #include<vector>
 #include"packet_utils.hpp"
-
+#include<array>
 using namespace std;
 
 struct BTHHeader{
@@ -14,6 +14,7 @@ struct BTHHeader{
     uint32_t destination_qp;
     uint32_t psn;
 };
+
 
 inline const char* opcodename(uint8_t opcode){
     switch(opcode){
